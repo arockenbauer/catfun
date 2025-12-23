@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CatFun - Dark Web Museum</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .ultra-dark {
+            background: #000000 !important;
+            filter: brightness(0.95);
+        }
+
+        .lang-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: #111;
+            border: 2px solid #00ff88;
+            padding: 10px;
+        }
+
+        .lang-selector select {
+            background: #000;
+            color: #00ff88;
+            border: 1px solid #00ff88;
+            padding: 5px 10px;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+        }
+
+        .lang-selector select:focus {
+            outline: 2px solid #00ff88;
+        }
+
+        header {
+            text-align: center;
+            padding: 100px 20px 50px;
+            border-bottom: 2px solid #00ff88;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #00ff88;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.7;
+        }
+
+        section {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 30px;
+            border: 1px solid #00ff88;
+            background: rgba(0, 255, 136, 0.02);
+        }
+
+        h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #00ff88;
+            padding-bottom: 10px;
+        }
+
+        button {
+            background: #000;
+            color: #00ff88;
+            border: 2px solid #00ff88;
+            padding: 10px 20px;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #00ff88;
+            color: #000;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .captcha-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .captcha-box {
+            border: 2px solid #00ff88;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .captcha-box:hover {
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .captcha-box.selected {
+            background: rgba(0, 255, 136, 0.2);
+        }
+
+        .output {
+            margin-top: 20px;
+            padding: 15px;
+            border-left: 3px solid #00ff88;
+            min-height: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-box {
+            border: 1px solid #00ff88;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            color: #00ff88;
+            text-shadow: 0 0 5px #00ff88;
+        }
+
+        .settings-panel {
+            margin: 20px 0;
+        }
+
+        .setting-item {
+            margin: 15px 0;
+            padding: 10px;
+            border: 1px solid #00ff88;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .timer {
+            font-size: 1.5em;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #000;
+            border: 3px solid #00ff88;
+            padding: 30px;
+            z-index: 2000;
+            min-width: 300px;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1999;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .terms {
+            list-style: none;
+            padding-left: 20px;
+        }
+
+        .terms li::before {
+            content: "> ";
+            color: #00ff88;
+        }
+
+        .visitor-counter {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+
+        .counter-item {
+            text-align: center;
+        }
+
+        .ascii-cat {
+            white-space: pre;
+            font-size: 0.8em;
+            line-height: 1.2;
+        }
+
+        noscript {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        noscript .message {
+            border: 3px solid #00ff88;
+            padding: 40px;
+            max-width: 500px;
+            text-align: center;
+            font-size: 1.2em;
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.5; }
+        }
+
+        .blink {
+            animation: blink 2s infinite;
+        }
+
+        .admin-denied {
+            color: #ff0000;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <noscript>
+        <div class="message">
+            <p>JavaScript is required to unlock the absurdity of this site.</p>
+            <p style="margin-top: 20px;">You may proceed without it, but nothing will make sense.</p>
+        </div>
+    </noscript>
+
+    <div class="lang-selector">
+        <select id="langSelect" onchange="changeLang()">
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+            <option value="de">Deutsch</option>
+            <option value="ru">Русский</option>
+        </select>
+    </div>
+
+    <header>
+        <h1 data-i18n="title">CatFun</h1>
+        <p class="subtitle" data-i18n="subtitle">The Dark Web Museum of Absurdity</p>
+    </header>
+
+    <section id="captcha">
+        <h2 data-i18n="captcha_title">Absurd CAPTCHA</h2>
+        <p data-i18n="captcha_question">Select the cat that is plotting something.</p>
+        <div class="captcha-grid">
+            <div class="captcha-box" onclick="selectCat(0)">
+                <div class="ascii-cat">╱|、
+(˚ˎ 。7  
+|、˜〵
+じしˍ,)ノ</div>
+            </div>
+            <div class="captcha-box" onclick="selectCat(1)">
+                <div class="ascii-cat">/ᐠ｡ꞈ｡ᐟ\
+   ˗ˏˋ ★ ˎˊ˗</div>
+            </div>
+            <div class="captcha-box" onclick="selectCat(2)">
+                <div class="ascii-cat">  /\_/\
+ ( o.o )
+  > ^ <</div>
+            </div>
+            <div class="captcha-box" onclick="selectCat(3)">
+                <div class="ascii-cat"> |\__/,|
+ |o o  |
+ |    /
+ /   |</div>
+            </div>
+            <div class="captcha-box" onclick="selectCat(4)">
+                <div class="ascii-cat">  /\___/\
+ {o}{o}
+  \ - /
+  /   \</div>
+            </div>
+            <div class="captcha-box" onclick="selectCat(5)">
+                <div class="ascii-cat">|\---/|
+| o_o |
+ \_^_/</div>
+            </div>
+        </div>
+        <button onclick="verifyCaptcha()" data-i18n="verify_btn">Verify</button>
+        <div class="output" id="captchaResult"></div>
+    </section>
+
+    <section id="excuse">
+        <h2 data-i18n="excuse_title">Excuse Generator</h2>
+        <p data-i18n="excuse_desc">Why are you here?</p>
+        <button onclick="generateExcuse()" data-i18n="generate_excuse_btn">Generate an excuse</button>
+        <div class="output" id="excuseOutput"></div>
+    </section>
+
+    <section id="mirror">
+        <h2 data-i18n="mirror_title">Useless Mirror</h2>
+        <p class="output blink" id="mirrorOutput" data-i18n="mirror_default">You are reading this.</p>
+    </section>
+
+    <section id="stats">
+        <h2 data-i18n="stats_title">Cat Statistics</h2>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div data-i18n="stat_online">Cats currently online</div>
+                <div class="stat-value" id="catsOnline">probably</div>
+            </div>
+            <div class="stat-box">
+                <div data-i18n="stat_involved">Cats involved</div>
+                <div class="stat-value" id="catsInvolved">yes</div>
+            </div>
+            <div class="stat-box">
+                <div data-i18n="stat_aware">Cats aware of Tor</div>
+                <div class="stat-value" id="catsAware">at least one</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="terms">
+        <h2 data-i18n="terms_title">Honest Terms of Service</h2>
+        <ul class="terms">
+            <li data-i18n="term1">We do not know who you are.</li>
+            <li data-i18n="term2">We do not want to know.</li>
+            <li data-i18n="term3">If something breaks, it is art.</li>
+            <li data-i18n="term4">Cats are not responsible for anything.</li>
+            <li data-i18n="term5">Your presence here is suspicious but tolerated.</li>
+        </ul>
+    </section>
+
+    <section id="oracle">
+        <h2 data-i18n="oracle_title">Tor Oracle</h2>
+        <button onclick="consultOracle()" data-i18n="consult_btn">Consult the Oracle</button>
+        <div class="output" id="oracleOutput"></div>
+    </section>
+
+    <section id="decision">
+        <h2 data-i18n="decision_title">Useless Decision Generator</h2>
+        <button onclick="makeDecision()" data-i18n="decide_btn">Decide for me</button>
+        <div class="output" id="decisionOutput"></div>
+    </section>
+
+    <section id="admin">
+        <h2 data-i18n="admin_title">Admin Cat</h2>
+        <p data-i18n="admin_msg">I am the administrator. You are not.</p>
+        <button onclick="requestAdmin()" data-i18n="request_admin_btn">Request admin rights</button>
+        <div class="output" id="adminOutput"></div>
+    </section>
+
+    <section id="settings">
+        <h2 data-i18n="settings_title">Fake Settings Panel</h2>
+        <div class="settings-panel">
+            <div class="setting-item">
+                <label data-i18n="setting_paranoia">Paranoia level:</label>
+                <input type="range" min="0" max="100" value="50" id="paranoia">
+                <span id="paranoiaValue">50</span>
+            </div>
+            <div class="setting-item">
+                <label data-i18n="setting_cats">Amount of cats:</label>
+                <input type="range" min="0" max="100" value="42" id="cats">
+                <span id="catsValue">42</span>
+            </div>
+            <div class="setting-item">
+                <label data-i18n="setting_darkness">Darkness intensity:</label>
+                <input type="range" min="0" max="100" value="100" id="darkness">
+                <span id="darknessValue">100</span>
+            </div>
+            <div class="setting-item">
+                <label data-i18n="setting_honeypot">Honeypot probability:</label>
+                <input type="range" min="0" max="100" value="73" id="honeypot">
+                <span id="honeypotValue">73</span>
+            </div>
+        </div>
+        <button onclick="saveSettings()" data-i18n="save_settings_btn">Save Settings</button>
+        <div class="output" id="settingsOutput"></div>
+    </section>
+
+    <section id="darkmode">
+        <h2 data-i18n="darkmode_title">Ultra Dark Mode</h2>
+        <p data-i18n="darkmode_desc">The site is already dark. But maybe...</p>
+        <button onclick="toggleUltraDark()" data-i18n="ultra_dark_btn">Ultra Dark Mode</button>
+        <div class="output" id="darkmodeOutput"></div>
+    </section>
+
+    <section id="trap">
+        <h2 data-i18n="trap_title">Philosophical Traps</h2>
+        <button onclick="restrictedArea()" data-i18n="restricted_btn">Restricted Area</button>
+        <div class="output" id="trapOutput"></div>
+    </section>
+
+    <section id="visitors">
+        <h2 data-i18n="visitors_title">Honest Visitor Counter</h2>
+        <div class="visitor-counter">
+            <div class="counter-item">
+                <div data-i18n="visitors_online">Visitors online</div>
+                <div class="stat-value" id="visitorsOnline">maybe</div>
+            </div>
+            <div class="counter-item">
+                <div data-i18n="visitors_human">Human visitors</div>
+                <div class="stat-value" id="visitorsHuman">probably</div>
+            </div>
+            <div class="counter-item">
+                <div data-i18n="visitors_suspicious">Suspicious visitors</div>
+                <div class="stat-value" id="visitorsSuspicious">yes</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="timer">
+        <h2 data-i18n="timer_title">Time Spent Here</h2>
+        <div class="timer" id="timeDisplay">0</div>
+        <p class="output" id="timeMessage" data-i18n="time_msg_start">You just arrived.</p>
+    </section>
+
+    <footer style="text-align: center; padding: 50px 20px; opacity: 0.5; border-top: 1px solid #00ff88;">
+        <p data-i18n="footer">Made with confusion and cats</p>
+    </footer>
+
+    <script>
+        const translations = {
+            en: {
+                title: "CatFun",
+                subtitle: "The Dark Web Museum of Absurdity",
+                captcha_title: "Absurd CAPTCHA",
+                captcha_question: "Select the cat that is plotting something.",
+                verify_btn: "Verify",
+                captcha_verifying: "Analyzing feline intentions...",
+                captcha_success: "Verification complete. Probably.",
+                excuse_title: "Excuse Generator",
+                excuse_desc: "Why are you here?",
+                generate_excuse_btn: "Generate an excuse",
+                excuses: [
+                    "I clicked the wrong onion.",
+                    "My proxy led me here.",
+                    "The cat insisted.",
+                    "I was looking for cat pictures.",
+                    "My FBI agent recommended this site.",
+                    "I thought this was Netflix.",
+                    "The algorithm knows too much.",
+                    "I'm lost in the Tor network.",
+                    "Someone sent me a link.",
+                    "I was researching for academic purposes... probably."
+                ],
+                mirror_title: "Useless Mirror",
+                mirror_default: "You are reading this.",
+                mirror_scrolling: "You are scrolling.",
+                mirror_hesitating: "You are hesitating.",
+                mirror_still_here: "You are still here.",
+                mirror_why: "You are wondering why you are here.",
+                mirror_lost: "You are lost in the absurdity.",
+                stats_title: "Cat Statistics",
+                stat_online: "Cats currently online",
+                stat_involved: "Cats involved",
+                stat_aware: "Cats aware of Tor",
+                terms_title: "Honest Terms of Service",
+                term1: "We do not know who you are.",
+                term2: "We do not want to know.",
+                term3: "If something breaks, it is art.",
+                term4: "Cats are not responsible for anything.",
+                term5: "Your presence here is suspicious but tolerated.",
+                oracle_title: "Tor Oracle",
+                consult_btn: "Consult the Oracle",
+                oracles: [
+                    "Trust no link.",
+                    "This one is probably safe.",
+                    "Close the tab. Or don't.",
+                    "Your anonymity is an illusion.",
+                    "The exit node knows.",
+                    "Check your mirrors before leaving.",
+                    "Three hops are not enough.",
+                    "The cat is watching."
+                ],
+                decision_title: "Useless Decision Generator",
+                decide_btn: "Decide for me",
+                decisions: [
+                    "Wait 7 seconds.",
+                    "Leave now.",
+                    "Scroll more.",
+                    "Ask the cat.",
+                    "Refresh the page.",
+                    "Do nothing.",
+                    "Question everything.",
+                    "Close your eyes and click."
+                ],
+                admin_title: "Admin Cat",
+                admin_msg: "I am the administrator. You are not.",
+                request_admin_btn: "Request admin rights",
+                admin_denied: "Request denied.",
+                settings_title: "Fake Settings Panel",
+                setting_paranoia: "Paranoia level:",
+                setting_cats: "Amount of cats:",
+                setting_darkness: "Darkness intensity:",
+                setting_honeypot: "Honeypot probability:",
+                save_settings_btn: "Save Settings",
+                settings_saved: "Settings saved into the void.",
+                darkmode_title: "Ultra Dark Mode",
+                darkmode_desc: "The site is already dark. But maybe...",
+                ultra_dark_btn: "Ultra Dark Mode",
+                darkmode_enabled: "Darkness increased by 0.001%",
+                darkmode_disabled: "Back to regular darkness",
+                trap_title: "Philosophical Traps",
+                restricted_btn: "Restricted Area",
+                trap_msg: "You were already inside.",
+                visitors_title: "Honest Visitor Counter",
+                visitors_online: "Visitors online",
+                visitors_human: "Human visitors",
+                visitors_suspicious: "Suspicious visitors",
+                timer_title: "Time Spent Here",
+                time_msg_start: "You just arrived.",
+                time_msg_long: "You have been here too long.",
+                popup_warning: "Warning: nothing is happening.",
+                popup_process: "Background process finished doing nothing.",
+                popup_close: "Close",
+                footer: "Made with confusion and cats"
+            },
+            fr: {
+                title: "CatFun",
+                subtitle: "Le Musée Dark Web de l'Absurdité",
+                captcha_title: "CAPTCHA Absurde",
+                captcha_question: "Sélectionnez le chat qui complote quelque chose.",
+                verify_btn: "Vérifier",
+                captcha_verifying: "Analyse des intentions félines...",
+                captcha_success: "Vérification terminée. Probablement.",
+                excuse_title: "Générateur d'Excuses",
+                excuse_desc: "Pourquoi êtes-vous ici ?",
+                generate_excuse_btn: "Générer une excuse",
+                excuses: [
+                    "J'ai cliqué sur le mauvais oignon.",
+                    "Mon proxy m'a conduit ici.",
+                    "Le chat a insisté.",
+                    "Je cherchais des photos de chats.",
+                    "Mon agent du FBI a recommandé ce site.",
+                    "Je pensais que c'était Netflix.",
+                    "L'algorithme en sait trop.",
+                    "Je suis perdu dans le réseau Tor.",
+                    "Quelqu'un m'a envoyé un lien.",
+                    "Je faisais des recherches académiques... probablement."
+                ],
+                mirror_title: "Miroir Inutile",
+                mirror_default: "Vous lisez ceci.",
+                mirror_scrolling: "Vous scrollez.",
+                mirror_hesitating: "Vous hésitez.",
+                mirror_still_here: "Vous êtes toujours là.",
+                mirror_why: "Vous vous demandez pourquoi vous êtes ici.",
+                mirror_lost: "Vous êtes perdu dans l'absurdité.",
+                stats_title: "Statistiques Félines",
+                stat_online: "Chats en ligne actuellement",
+                stat_involved: "Chats impliqués",
+                stat_aware: "Chats conscients de Tor",
+                terms_title: "Conditions d'Utilisation Honnêtes",
+                term1: "Nous ne savons pas qui vous êtes.",
+                term2: "Nous ne voulons pas savoir.",
+                term3: "Si quelque chose casse, c'est de l'art.",
+                term4: "Les chats ne sont responsables de rien.",
+                term5: "Votre présence ici est suspecte mais tolérée.",
+                oracle_title: "Oracle Tor",
+                consult_btn: "Consulter l'Oracle",
+                oracles: [
+                    "Ne faites confiance à aucun lien.",
+                    "Celui-ci est probablement sûr.",
+                    "Fermez l'onglet. Ou pas.",
+                    "Votre anonymat est une illusion.",
+                    "Le nœud de sortie sait tout.",
+                    "Vérifiez vos miroirs avant de partir.",
+                    "Trois sauts ne suffisent pas.",
+                    "Le chat vous observe."
+                ],
+                decision_title: "Générateur de Décisions Inutiles",
+                decide_btn: "Décidez pour moi",
+                decisions: [
+                    "Attendez 7 secondes.",
+                    "Partez maintenant.",
+                    "Scrollez davantage.",
+                    "Demandez au chat.",
+                    "Rafraîchissez la page.",
+                    "Ne faites rien.",
+                    "Remettez tout en question.",
+                    "Fermez les yeux et cliquez."
+                ],
+                admin_title: "Chat Administrateur",
+                admin_msg: "Je suis l'administrateur. Vous ne l'êtes pas.",
+                request_admin_btn: "Demander les droits admin",
+                admin_denied: "Demande refusée.",
+                settings_title: "Panneau de Paramètres Factices",
+                setting_paranoia: "Niveau de paranoïa :",
+                setting_cats: "Quantité de chats :",
+                setting_darkness: "Intensité des ténèbres :",
+                setting_honeypot: "Probabilité de honeypot :",
+                save_settings_btn: "Enregistrer les Paramètres",
+                settings_saved: "Paramètres sauvegardés dans le néant.",
+                darkmode_title: "Mode Ultra Sombre",
+                darkmode_desc: "Le site est déjà sombre. Mais peut-être...",
+                ultra_dark_btn: "Mode Ultra Sombre",
+                darkmode_enabled: "Obscurité augmentée de 0,001%",
+                darkmode_disabled: "Retour à l'obscurité normale",
+                trap_title: "Pièges Philosophiques",
+                restricted_btn: "Zone Restreinte",
+                trap_msg: "Vous étiez déjà à l'intérieur.",
+                visitors_title: "Compteur de Visiteurs Honnête",
+                visitors_online: "Visiteurs en ligne",
+                visitors_human: "Visiteurs humains",
+                visitors_suspicious: "Visiteurs suspects",
+                timer_title: "Temps Passé Ici",
+                time_msg_start: "Vous venez d'arriver.",
+                time_msg_long: "Vous êtes ici depuis trop longtemps.",
+                popup_warning: "Avertissement : rien ne se passe.",
+                popup_process: "Processus en arrière-plan terminé sans rien faire.",
+                popup_close: "Fermer",
+                footer: "Fait avec confusion et chats"
+            },
+            es: {
+                title: "CatFun",
+                subtitle: "El Museo Dark Web del Absurdo",
+                captcha_title: "CAPTCHA Absurdo",
+                captcha_question: "Selecciona el gato que está tramando algo.",
+                verify_btn: "Verificar",
+                captcha_verifying: "Analizando intenciones felinas...",
+                captcha_success: "Verificación completa. Probablemente.",
+                excuse_title: "Generador de Excusas",
+                excuse_desc: "¿Por qué estás aquí?",
+                generate_excuse_btn: "Generar una excusa",
+                excuses: [
+                    "Hice clic en la cebolla equivocada.",
+                    "Mi proxy me trajo aquí.",
+                    "El gato insistió.",
+                    "Estaba buscando fotos de gatos.",
+                    "Mi agente del FBI recomendó este sitio.",
+                    "Pensé que esto era Netflix.",
+                    "El algoritmo sabe demasiado.",
+                    "Estoy perdido en la red Tor.",
+                    "Alguien me envió un enlace.",
+                    "Estaba investigando con fines académicos... probablemente."
+                ],
+                mirror_title: "Espejo Inútil",
+                mirror_default: "Estás leyendo esto.",
+                mirror_scrolling: "Estás haciendo scroll.",
+                mirror_hesitating: "Estás dudando.",
+                mirror_still_here: "Todavía estás aquí.",
+                mirror_why: "Te preguntas por qué estás aquí.",
+                mirror_lost: "Estás perdido en el absurdo.",
+                stats_title: "Estadísticas Felinas",
+                stat_online: "Gatos en línea actualmente",
+                stat_involved: "Gatos involucrados",
+                stat_aware: "Gatos conscientes de Tor",
+                terms_title: "Términos de Servicio Honestos",
+                term1: "No sabemos quién eres.",
+                term2: "No queremos saber.",
+                term3: "Si algo se rompe, es arte.",
+                term4: "Los gatos no son responsables de nada.",
+                term5: "Tu presencia aquí es sospechosa pero tolerada.",
+                oracle_title: "Oráculo Tor",
+                consult_btn: "Consultar el Oráculo",
+                oracles: [
+                    "No confíes en ningún enlace.",
+                    "Este probablemente es seguro.",
+                    "Cierra la pestaña. O no.",
+                    "Tu anonimato es una ilusión.",
+                    "El nodo de salida lo sabe.",
+                    "Revisa tus espejos antes de irte.",
+                    "Tres saltos no son suficientes.",
+                    "El gato está mirando."
+                ],
+                decision_title: "Generador de Decisiones Inútiles",
+                decide_btn: "Decide por mí",
+                decisions: [
+                    "Espera 7 segundos.",
+                    "Vete ahora.",
+                    "Haz más scroll.",
+                    "Pregúntale al gato.",
+                    "Actualiza la página.",
+                    "No hagas nada.",
+                    "Cuestiona todo.",
+                    "Cierra los ojos y haz clic."
+                ],
+                admin_title: "Gato Administrador",
+                admin_msg: "Soy el administrador. Tú no.",
+                request_admin_btn: "Solicitar derechos de admin",
+                admin_denied: "Solicitud denegada.",
+                settings_title: "Panel de Ajustes Falsos",
+                setting_paranoia: "Nivel de paranoia:",
+                setting_cats: "Cantidad de gatos:",
+                setting_darkness: "Intensidad de oscuridad:",
+                setting_honeypot: "Probabilidad de honeypot:",
+                save_settings_btn: "Guardar Ajustes",
+                settings_saved: "Ajustes guardados en el vacío.",
+                darkmode_title: "Modo Ultra Oscuro",
+                darkmode_desc: "El sitio ya está oscuro. Pero tal vez...",
+                ultra_dark_btn: "Modo Ultra Oscuro",
+                darkmode_enabled: "Oscuridad aumentada en 0.001%",
+                darkmode_disabled: "Volver a la oscuridad normal",
+                trap_title: "Trampas Filosóficas",
+                restricted_btn: "Área Restringida",
+                trap_msg: "Ya estabas dentro.",
+                visitors_title: "Contador de Visitantes Honesto",
+                visitors_online: "Visitantes en línea",
+                visitors_human: "Visitantes humanos",
+                visitors_suspicious: "Visitantes sospechosos",
+                timer_title: "Tiempo Pasado Aquí",
+                time_msg_start: "Acabas de llegar.",
+                time_msg_long: "Has estado aquí demasiado tiempo.",
+                popup_warning: "Advertencia: no está pasando nada.",
+                popup_process: "Proceso en segundo plano terminó sin hacer nada.",
+                popup_close: "Cerrar",
+                footer: "Hecho con confusión y gatos"
+            },
+            de: {
+                title: "CatFun",
+                subtitle: "Das Dark Web Museum der Absurdität",
+                captcha_title: "Absurdes CAPTCHA",
+                captcha_question: "Wählen Sie die Katze aus, die etwas plant.",
+                verify_btn: "Verifizieren",
+                captcha_verifying: "Analysiere feline Absichten...",
+                captcha_success: "Verifizierung abgeschlossen. Wahrscheinlich.",
+                excuse_title: "Ausreden-Generator",
+                excuse_desc: "Warum sind Sie hier?",
+                generate_excuse_btn: "Eine Ausrede generieren",
+                excuses: [
+                    "Ich habe die falsche Zwiebel angeklickt.",
+                    "Mein Proxy hat mich hierher geführt.",
+                    "Die Katze bestand darauf.",
+                    "Ich suchte nach Katzenbildern.",
+                    "Mein FBI-Agent empfahl diese Seite.",
+                    "Ich dachte, das wäre Netflix.",
+                    "Der Algorithmus weiß zu viel.",
+                    "Ich bin im Tor-Netzwerk verloren.",
+                    "Jemand hat mir einen Link geschickt.",
+                    "Ich recherchierte für akademische Zwecke... wahrscheinlich."
+                ],
+                mirror_title: "Nutzloser Spiegel",
+                mirror_default: "Sie lesen dies.",
+                mirror_scrolling: "Sie scrollen.",
+                mirror_hesitating: "Sie zögern.",
+                mirror_still_here: "Sie sind immer noch hier.",
+                mirror_why: "Sie fragen sich, warum Sie hier sind.",
+                mirror_lost: "Sie sind verloren in der Absurdität.",
+                stats_title: "Katzenstatistiken",
+                stat_online: "Katzen derzeit online",
+                stat_involved: "Beteiligte Katzen",
+                stat_aware: "Katzen, die Tor kennen",
+                terms_title: "Ehrliche Nutzungsbedingungen",
+                term1: "Wir wissen nicht, wer Sie sind.",
+                term2: "Wir wollen es nicht wissen.",
+                term3: "Wenn etwas kaputt geht, ist es Kunst.",
+                term4: "Katzen sind für nichts verantwortlich.",
+                term5: "Ihre Anwesenheit hier ist verdächtig, aber geduldet.",
+                oracle_title: "Tor-Orakel",
+                consult_btn: "Das Orakel befragen",
+                oracles: [
+                    "Vertraue keinem Link.",
+                    "Dieser ist wahrscheinlich sicher.",
+                    "Schließe den Tab. Oder nicht.",
+                    "Ihre Anonymität ist eine Illusion.",
+                    "Der Exit-Node weiß Bescheid.",
+                    "Überprüfen Sie Ihre Spiegel vor dem Verlassen.",
+                    "Drei Hops sind nicht genug.",
+                    "Die Katze beobachtet."
+                ],
+                decision_title: "Nutzloser Entscheidungsgenerator",
+                decide_btn: "Entscheide für mich",
+                decisions: [
+                    "Warten Sie 7 Sekunden.",
+                    "Gehen Sie jetzt.",
+                    "Scrollen Sie mehr.",
+                    "Fragen Sie die Katze.",
+                    "Aktualisieren Sie die Seite.",
+                    "Tun Sie nichts.",
+                    "Hinterfragen Sie alles.",
+                    "Schließen Sie die Augen und klicken Sie."
+                ],
+                admin_title: "Administrator-Katze",
+                admin_msg: "Ich bin der Administrator. Sie nicht.",
+                request_admin_btn: "Admin-Rechte anfordern",
+                admin_denied: "Anfrage abgelehnt.",
+                settings_title: "Gefälschtes Einstellungspanel",
+                setting_paranoia: "Paranoia-Level:",
+                setting_cats: "Anzahl der Katzen:",
+                setting_darkness: "Dunkelheitsintensität:",
+                setting_honeypot: "Honeypot-Wahrscheinlichkeit:",
+                save_settings_btn: "Einstellungen speichern",
+                settings_saved: "Einstellungen ins Nichts gespeichert.",
+                darkmode_title: "Ultra-Dunkelmodus",
+                darkmode_desc: "Die Seite ist bereits dunkel. Aber vielleicht...",
+                ultra_dark_btn: "Ultra-Dunkelmodus",
+                darkmode_enabled: "Dunkelheit um 0,001% erhöht",
+                darkmode_disabled: "Zurück zur normalen Dunkelheit",
+                trap_title: "Philosophische Fallen",
+                restricted_btn: "Eingeschränkter Bereich",
+                trap_msg: "Sie waren bereits drinnen.",
+                visitors_title: "Ehrlicher Besucherzähler",
+                visitors_online: "Besucher online",
+                visitors_human: "Menschliche Besucher",
+                visitors_suspicious: "Verdächtige Besucher",
+                timer_title: "Verbrachte Zeit hier",
+                time_msg_start: "Sie sind gerade angekommen.",
+                time_msg_long: "Sie sind schon zu lange hier.",
+                popup_warning: "Warnung: Es passiert nichts.",
+                popup_process: "Hintergrundprozess hat nichts getan.",
+                popup_close: "Schließen",
+                footer: "Mit Verwirrung und Katzen gemacht"
+            },
+            ru: {
+                title: "CatFun",
+                subtitle: "Музей Абсурда в Даркнете",
+                captcha_title: "Абсурдная CAPTCHA",
+                captcha_question: "Выберите кота, который что-то замышляет.",
+                verify_btn: "Проверить",
+                captcha_verifying: "Анализ кошачьих намерений...",
+                captcha_success: "Проверка завершена. Наверное.",
+                excuse_title: "Генератор Оправданий",
+                excuse_desc: "Почему вы здесь?",
+                generate_excuse_btn: "Создать оправдание",
+                excuses: [
+                    "Я нажал не на ту луковицу.",
+                    "Мой прокси привёл меня сюда.",
+                    "Кот настоял.",
+                    "Я искал фотографии котов.",
+                    "Мой агент ФБР рекомендовал этот сайт.",
+                    "Я думал, что это Netflix.",
+                    "Алгоритм знает слишком много.",
+                    "Я потерялся в сети Tor.",
+                    "Кто-то прислал мне ссылку.",
+                    "Я исследовал в академических целях... наверное."
+                ],
+                mirror_title: "Бесполезное Зеркало",
+                mirror_default: "Вы читаете это.",
+                mirror_scrolling: "Вы прокручиваете.",
+                mirror_hesitating: "Вы сомневаетесь.",
+                mirror_still_here: "Вы всё ещё здесь.",
+                mirror_why: "Вы задаётесь вопросом, зачем вы здесь.",
+                mirror_lost: "Вы потерялись в абсурде.",
+                stats_title: "Кошачья Статистика",
+                stat_online: "Котов сейчас онлайн",
+                stat_involved: "Котов вовлечено",
+                stat_aware: "Котов знают о Tor",
+                terms_title: "Честные Условия Использования",
+                term1: "Мы не знаем, кто вы.",
+                term2: "Мы не хотим знать.",
+                term3: "Если что-то сломается, это искусство.",
+                term4: "Коты ни за что не отвечают.",
+                term5: "Ваше присутствие здесь подозрительно, но терпимо.",
+                oracle_title: "Tor Оракул",
+                consult_btn: "Спросить Оракула",
+                oracles: [
+                    "Не доверяй ни одной ссылке.",
+                    "Эта, вероятно, безопасна.",
+                    "Закрой вкладку. Или не закрывай.",
+                    "Твоя анонимность — иллюзия.",
+                    "Выходной узел знает.",
+                    "Проверь зеркала перед уходом.",
+                    "Трёх прыжков недостаточно.",
+                    "Кот наблюдает."
+                ],
+                decision_title: "Генератор Бесполезных Решений",
+                decide_btn: "Реши за меня",
+                decisions: [
+                    "Подожди 7 секунд.",
+                    "Уходи сейчас.",
+                    "Прокрути ещё.",
+                    "Спроси кота.",
+                    "Обнови страницу.",
+                    "Ничего не делай.",
+                    "Подвергни всё сомнению.",
+                    "Закрой глаза и кликни."
+                ],
+                admin_title: "Кот-Администратор",
+                admin_msg: "Я администратор. Ты нет.",
+                request_admin_btn: "Запросить права админа",
+                admin_denied: "Запрос отклонён.",
+                settings_title: "Фальшивая Панель Настроек",
+                setting_paranoia: "Уровень паранойи:",
+                setting_cats: "Количество котов:",
+                setting_darkness: "Интенсивность тьмы:",
+                setting_honeypot: "Вероятность honeypot:",
+                save_settings_btn: "Сохранить Настройки",
+                settings_saved: "Настройки сохранены в пустоту.",
+                darkmode_title: "Ультра Тёмный Режим",
+                darkmode_desc: "Сайт уже тёмный. Но может быть...",
+                ultra_dark_btn: "Ультра Тёмный Режим",
+                darkmode_enabled: "Темнота увеличена на 0,001%",
+                darkmode_disabled: "Обратно к обычной темноте",
+                trap_title: "Философские Ловушки",
+                restricted_btn: "Закрытая Зона",
+                trap_msg: "Ты уже был внутри.",
+                visitors_title: "Честный Счётчик Посетителей",
+                visitors_online: "Посетителей онлайн",
+                visitors_human: "Человеческих посетителей",
+                visitors_suspicious: "Подозрительных посетителей",
+                timer_title: "Время, Проведённое Здесь",
+                time_msg_start: "Ты только что прибыл.",
+                time_msg_long: "Ты здесь слишком долго.",
+                popup_warning: "Предупреждение: ничего не происходит.",
+                popup_process: "Фоновый процесс закончил ничего не делать.",
+                popup_close: "Закрыть",
+                footer: "Сделано с путаницей и котами"
+            }
+        };
+
+        let currentLang = 'en';
+        let selectedCatIndex = -1;
+        let startTime = Date.now();
+        let ultraDarkEnabled = false;
+        let timeSeconds = 0;
+
+        function changeLang() {
+            currentLang = document.getElementById('langSelect').value;
+            updateTexts();
+        }
+
+        function updateTexts() {
+            const t = translations[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) {
+                    el.textContent = t[key];
+                }
+            });
+        }
+
+        function selectCat(index) {
+            document.querySelectorAll('.captcha-box').forEach((box, i) => {
+                box.classList.toggle('selected', i === index);
+            });
+            selectedCatIndex = index;
+        }
+
+        function verifyCaptcha() {
+            const output = document.getElementById('captchaResult');
+            const t = translations[currentLang];
+            if (selectedCatIndex === -1) {
+                output.textContent = '...';
+                return;
+            }
+            output.textContent = t.captcha_verifying;
+            setTimeout(() => {
+                output.textContent = t.captcha_success;
+            }, 2000);
+        }
+
+        function generateExcuse() {
+            const t = translations[currentLang];
+            const excuses = t.excuses;
+            const excuse = excuses[Math.floor(Math.random() * excuses.length)];
+            document.getElementById('excuseOutput').textContent = excuse;
+        }
+
+        function consultOracle() {
+            const t = translations[currentLang];
+            const oracles = t.oracles;
+            const message = oracles[Math.floor(Math.random() * oracles.length)];
+            document.getElementById('oracleOutput').textContent = message;
+        }
+
+        function makeDecision() {
+            const t = translations[currentLang];
+            const decisions = t.decisions;
+            const decision = decisions[Math.floor(Math.random() * decisions.length)];
+            document.getElementById('decisionOutput').textContent = decision;
+        }
+
+        function requestAdmin() {
+            const t = translations[currentLang];
+            document.getElementById('adminOutput').innerHTML = `<span class="admin-denied">${t.admin_denied}</span>`;
+        }
+
+        function saveSettings() {
+            const t = translations[currentLang];
+            document.getElementById('settingsOutput').textContent = t.settings_saved;
+        }
+
+        function toggleUltraDark() {
+            const t = translations[currentLang];
+            ultraDarkEnabled = !ultraDarkEnabled;
+            document.body.classList.toggle('ultra-dark', ultraDarkEnabled);
+            document.getElementById('darkmodeOutput').textContent = ultraDarkEnabled ? 
+                t.darkmode_enabled : t.darkmode_disabled;
+        }
+
+        function restrictedArea() {
+            const t = translations[currentLang];
+            document.getElementById('trapOutput').textContent = t.trap_msg;
+        }
+
+        function updateMirror() {
+            const t = translations[currentLang];
+            const messages = [
+                t.mirror_default,
+                t.mirror_scrolling,
+                t.mirror_hesitating,
+                t.mirror_still_here,
+                t.mirror_why,
+                t.mirror_lost
+            ];
+            const mirrorOutput = document.getElementById('mirrorOutput');
+            setInterval(() => {
+                mirrorOutput.textContent = messages[Math.floor(Math.random() * messages.length)];
+            }, 5000);
+        }
+
+        function updateStats() {
+            const statValues = ['yes', 'no', 'maybe', 'probably', 'definitely', 'at least one', 'too many', '???', 'unknown', 'classified'];
+            setInterval(() => {
+                document.getElementById('catsOnline').textContent = statValues[Math.floor(Math.random() * statValues.length)];
+                document.getElementById('visitorsOnline').textContent = statValues[Math.floor(Math.random() * statValues.length)];
+            }, 3000);
+        }
+
+        function updateTimer() {
+            const t = translations[currentLang];
+            timeSeconds++;
+            document.getElementById('timeDisplay').textContent = `${timeSeconds}s`;
+            
+            if (timeSeconds > 60) {
+                document.getElementById('timeMessage').textContent = t.time_msg_long;
+            }
+        }
+
+        function showRandomPopup() {
+            const t = translations[currentLang];
+            const messages = [t.popup_warning, t.popup_process];
+            const message = messages[Math.floor(Math.random() * messages.length)];
+            
+            const overlay = document.createElement('div');
+            overlay.className = 'popup-overlay';
+            
+            const popup = document.createElement('div');
+            popup.className = 'popup';
+            popup.innerHTML = `
+                <h3 style="margin-bottom: 20px;">[ SYSTEM ]</h3>
+                <p>${message}</p>
+                <button onclick="this.parentElement.parentElement.querySelectorAll('.popup-overlay, .popup').forEach(el => el.remove())">${t.popup_close}</button>
+            `;
+            
+            document.body.appendChild(overlay);
+            document.body.appendChild(popup);
+        }
+
+        document.querySelectorAll('input[type="range"]').forEach(slider => {
+            const valueSpan = document.getElementById(slider.id + 'Value');
+            slider.addEventListener('input', () => {
+                valueSpan.textContent = slider.value;
+            });
+        });
+
+        updateMirror();
+        updateStats();
+        setInterval(updateTimer, 1000);
+
+        setInterval(() => {
+            if (Math.random() > 0.95) {
+                showRandomPopup();
+            }
+        }, 30000);
+
+        window.addEventListener('scroll', () => {
+            const t = translations[currentLang];
+            document.getElementById('mirrorOutput').textContent = t.mirror_scrolling;
+        });
+    </script>
+</body>
+</html>
